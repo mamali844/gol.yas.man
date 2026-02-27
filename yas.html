@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i'm so sorry · please stay</title>
+    <!-- fonts & base styling (all in one file) -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fef9f3 0%, #ffe9e0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+            padding: 1.5rem;
+            margin: 0;
+            position: relative;
+        }
+
+        /* floating soft shapes in background */
+        body::before {
+            content: '';
+            position: fixed;
+            width: 60vmax;
+            height: 60vmax;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 200, 180, 0.3) 0%, transparent 60%);
+            top: 10%;
+            left: -10%;
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            width: 80vmin;
+            height: 80vmin;
+            background: radial-gradient(circle at 70% 80%, rgba(255, 170, 150, 0.2) 0%, transparent 70%);
+            bottom: 0;
+            right: 0;
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 48px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.08), 0 10px 30px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+            max-width: 880px;
+            width: 100%;
+            padding: 3rem 2.5rem;
+            position: relative;
+            z-index: 10;
+            transition: transform 0.25s ease;
+            border: 1px solid rgba(255, 245, 235, 0.5);
+        }
+
+        .card:hover {
+            transform: scale(1.005);
+        }
+
+        /* header with small doodle */
+        .apology-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .heart-doodle {
+            background: #ffb4a2;
+            width: 70px;
+            height: 70px;
+            border-radius: 40% 40% 20% 40% / 40% 40% 20% 40%;
+            transform: rotate(20deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 8px 12px 18px rgba(255, 100, 80, 0.2);
+            transition: all 0.3s;
+        }
+        .heart-doodle svg {
+            width: 40px;
+            height: 40px;
+            fill: white;
+            transform: rotate(-20deg);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .title {
+            font-size: 2.9rem;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            color: #4a3729;
+            text-shadow: 0 2px 5px rgba(255,255,240,0.8);
+        }
+        .title span {
+            font-weight: 300;
+            font-size: 1.2rem;
+            display: block;
+            color: #b95c4a;
+            margin-top: 0.5rem;
+            letter-spacing: 0.3px;
+        }
+
+        /* apology message */
+        .message {
+            margin: 2.5rem 0 2rem;
+            background: rgba(250, 240, 235, 0.6);
+            border-radius: 2rem;
+            padding: 2rem 2.2rem;
+            border-left: 8px solid #f6a48d;
+            box-shadow: 0 12px 18px -12px rgba(120, 60, 40, 0.2);
+            backdrop-filter: blur(4px);
+        }
+
+
+
+        .foot-note {
+            text-align: center;
+            margin-top: 2.8rem;
+            font-size: 1.3rem;
+            color: #aa7865;
+            border-top: 2px dashed #f7c8b6;
+            padding-top: 1.8rem;
+            font-style: italic;
+        }
+
+        /* hidden reply / interactive */
+        #replyMessage {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            background: #eef1d9;
+            border-radius: 120px;
+            margin: 1.5rem auto 0.5rem;
+            width: fit-content;
+            padding: 0 0.5rem;
+            pointer-events: none;
+        }
+
+        #replyMessage.show-reply {
+            max-height: 150px;
+            opacity: 1;
+            padding: 1rem 2.5rem;
+            background: #e3dfca;
+            box-shadow: 0 6px 12px rgba(200, 140, 100, 0.2);
+            pointer-events: auto;
+        }
+
+        .reply-text {
+            font-size: 1.6rem;
+            color: #2a4433;
+            font-weight: 440;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 600px) {
+            .card { padding: 2rem 1.5rem; }
+            .title { font-size: 2.1rem; }
+            .message p { font-size: 1.2rem; }
+            .big-sorry { font-size: 1.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="apology-header">
+            <div class="heart-doodle">
+                <!-- simple SVG heart -->
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#ffffff"/>
+                </svg>
+            </div>
+            <div class="title">
+                i'm so deeply sorry.
+                <span>from the bottom of my heart</span>
+            </div>
+        </div>
+
+        <!-- main apology text -->
+        <div class="message">
+            <p>
+                <span class="big-sorry">I know</span> i made a stupid mistake. A carelessand stupid mistake by  me..... and i hate that it hurt you.
+            </p>
+            <p>
+                <span class="highlight">I am not the bad person you might think i am.</span> 
+                Please believe me: my heart never meant any harm. I will <strong>prove it to you</strong>, day by day, if you give me that chance.
+            </p>
+            <p>
+                I really don't want to lose you. The thought of you seeing me badly tears me apart , because i'm genuinely not that person
+                
+                
+                if somebody hurts you ima tear him apart... but if thats me... its my heart falling apart. 
+                There's no way i would ever take away the opportunity for <strong>us to be happy</strong>. 
+            </p>
+        </div>
+
+        <!-- visual proof / promises (interactive cards) -->
+        <div class="proof-grid">
+            <div class="proof-item" id="proof1">
+                <div class="proof-emoji">🤝</div>
+                <p>i'll listen</p>
+                <small>without defense</small>
+            </div>
+            <div class="proof-item" id="proof2">
+                <div class="proof-emoji">🌱</div>
+                <p>grow & learn</p>
+                <small>from my mistake</small>
+            </div>
+            <div class="proof-item" id="proof3">
+                <div class="proof-emoji">⏳</div>
+                <p>be patient</p>
+                <small>with your heart</small>
+            </div>
+            <div class="proof-item" id="proof4">
+                <div class="proof-emoji">❤️‍🩹</div>
+                <p>earn your trust</p>
+                <small>slowly, truly</small>
+            </div>
+        </div>
+
+        <!-- powerful together line -->
+        <div class="eternal-line">
+            <span>always together</span>
+            <span style="font-size: 2rem; background: none; padding:0;">🤲</span>
+            <span>never apart</span>
+        </div>
+
+
+
+        <!-- interactive buttons to reply / show faith -->
+        <div class="button-group">
+            <button class="btn btn-primary" id="forgiveBtn">💬  I hear you</button>
+            <button class="btn btn-secondary" id="togetherBtn">✨  Always together</button>
+        </div>
+
+        <!-- dynamic hidden message area (shows when buttons clicked) -->
+        <div id="replyMessage">
+            <span class="reply-text" id="replyText"></span>
+        </div>
+
+        <!-- soft footer -->
+        <div class="foot-note">
+            i really don’t want to lose you — you are my home. 🏡
+        </div>
+    </div>
+
+    <!-- JavaScript (all in one) -->
+    <script>
+        (function() {
+            // get elements
+            const forgiveBtn = document.getElementById('forgiveBtn');
+            const togetherBtn = document.getElementById('togetherBtn');
+            const replyBox = document.getElementById('replyMessage');
+            const replyText = document.getElementById('replyText');
+
+            // helper to show message
+            function showMessage(text, emoji = '') {
+                replyText.innerText = text + ' ' + emoji;
+                replyBox.classList.add('show-reply');
+
+                // slight bounce effect (optional extra)
+                replyBox.style.transform = 'scale(1.02)';
+                setTimeout(() => { replyBox.style.transform = 'scale(1)'; }, 150);
+
+                // auto hide after 5 seconds, but user can click again
+                if (window.replyTimer) clearTimeout(window.replyTimer);
+                window.replyTimer = setTimeout(() => {
+                    replyBox.classList.remove('show-reply');
+                }, 5000);
+            }
+
+            // click 1 — forgiveness / acknowledgment
+            forgiveBtn.addEventListener('click', function() {
+                showMessage('Thank you. I want to believe you.', '🫂');
+                // also change button feel
+                forgiveBtn.style.backgroundColor = '#f0cfc0';
+                setTimeout(() => { forgiveBtn.style.backgroundColor = ''; }, 300);
+            });
+
+            // click 2 — always together
+            togetherBtn.addEventListener('click', function() {
+                showMessage('Together, we can mend anything.', '🌄💫');
+                togetherBtn.style.backgroundColor = '#fbbca0';
+                setTimeout(() => { togetherBtn.style.backgroundColor = ''; }, 300);
+            });
+
+            // bonus: proof-items become clickable and show personal promises
+            const proof1 = document.getElementById('proof1');
+            const proof2 = document.getElementById('proof2');
+            const proof3 = document.getElementById('proof3');
+            const proof4 = document.getElementById('proof4');
+
+            proof1.addEventListener('click', function() {
+                showMessage('I will really listen — no interruptions.', '👂');
+            });
+            proof2.addEventListener('click', function() {
+                showMessage('This mistake will make me better for us.', '🌿');
+            });
+            proof3.addEventListener('click', function() {
+                showMessage('I can wait. However long it takes.', '⏳🤍');
+            });
+            proof4.addEventListener('click', function() {
+                showMessage('Trust rebuilt, brick by brick.', '🧱❤️');
+            });
+
+            // subtle floating effect on heart? just for life
+            const heart = document.querySelector('.heart-doodle');
+            if (heart) {
+                setInterval(() => {
+                    heart.style.transform = 'rotate(22deg) scale(1.02)';
+                    setTimeout(() => heart.style.transform = 'rotate(18deg) scale(1)', 300);
+                }, 2000);
+            }
+
+            // optional: direct message on loading (show that you're sorry)
+
+
+            window.addEventListener('load', function() {
+                // small polite hello, but not intrusive
+                setTimeout(() => {
+                    showMessage('Please take your time reading this...', '🌸');
+                }, 800);
+            });
+        })();
+    </script>
+</body>
+</html>
